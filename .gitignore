@@ -1,0 +1,11 @@
+.env
+.env.*
+*.env
+.venv/
+__pycache__/
+*.pyc
+*.tmp
+out/
+test_data/
+# spec prompts: kept locally for the assignment zip, not in the repo
+spec_part*.md

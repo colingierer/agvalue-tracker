@@ -1,0 +1,125 @@
+{
+  "tracker": {
+    "name": "AgValue Tracker",
+    "version": "1.0",
+    "path": "Path A (Claude Code + Python)",
+    "model": "Claude Opus 5.5 (claude-opus-5-5)"
+  },
+  "source": {
+    "name": "USDA AMS MyMarketNews (MARS) API v1.1",
+    "base_url": "https://marsapi.ams.usda.gov/services/v1.1/reports",
+    "api_key_env": "MARS_API_KEY",
+    "section": "Report Detail",
+    "lookback_days": 10,
+    "date_param": "report_begin_date",
+    "date_field": "report_begin_date",
+    "unit_field": "price_unit",
+    "expected_unit_contains": "Per Bushel"
+  },
+  "items": [
+    {
+      "item_id": "IL-CORN-NC",
+      "item": "Corn, Illinois North Central",
+      "report": "Illinois Grain Bids (slug 3192)",
+      "slug_id": "3192",
+      "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/3192/Report%20Detail",
+      "value_field": "avg_price",
+      "unit": "USD per bushel",
+      "row_filter": {"commodity": "Corn", "trade_loc": "North Central", "delivery_point": "Country Elevators", "current": "Yes", "grade": "US #2", "class": "Yellow"}
+    },
+    {
+      "item_id": "NE-CORN-E",
+      "item": "Corn, Nebraska East",
+      "report": "Nebraska Daily Elevator Grain Bids (slug 3225)",
+      "slug_id": "3225",
+      "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/3225/Report%20Detail",
+      "value_field": "avg_price",
+      "unit": "USD per bushel",
+      "row_filter": {"commodity": "Corn", "trade_loc": "East", "delivery_point": "Country Elevators", "current": "Yes", "grade": "US #2", "class": "Yellow"}
+    },
+    {
+      "item_id": "KS-CORN-C",
+      "item": "Corn, Kansas Central",
+      "report": "Kansas Daily Grain Bids (slug 2886)",
+      "slug_id": "2886",
+      "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/2886/Report%20Detail",
+      "value_field": "avg_price",
+      "unit": "USD per bushel",
+      "row_filter": {"commodity": "Corn", "trade_loc": "Central", "delivery_point": "Country Elevators", "current": "Yes", "grade": "US #2", "class": "Yellow"}
+    },
+    {
+      "item_id": "MN-SOY-S",
+      "item": "Soybeans, Southern Minnesota South",
+      "report": "Southern Minnesota Daily Grain Bids (slug 3049)",
+      "slug_id": "3049",
+      "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/3049/Report%20Detail",
+      "value_field": "avg_price",
+      "unit": "USD per bushel",
+      "row_filter": {"commodity": "Soybeans", "trade_loc": "South", "delivery_point": "Country Elevators", "current": "Yes", "grade": "US #1"}
+    },
+    {
+      "item_id": "SD-SOY-EC",
+      "item": "Soybeans, South Dakota East Central",
+      "report": "South Dakota Daily Grain Bids (slug 3186)",
+      "slug_id": "3186",
+      "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/3186/Report%20Detail",
+      "value_field": "avg_price",
+      "unit": "USD per bushel",
+      "row_filter": {"commodity": "Soybeans", "trade_loc": "East Central", "delivery_point": "Country Elevators", "current": "Yes", "grade": "US #1"}
+    },
+    {
+      "item_id": "MO-SOY-NC",
+      "item": "Soybeans, Missouri North Central",
+      "report": "Missouri Daily Grain Bids (slug 2932)",
+      "slug_id": "2932",
+      "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/2932/Report%20Detail",
+      "value_field": "avg_price",
+      "unit": "USD per bushel",
+      "row_filter": {"commodity": "Soybeans", "trade_loc": "North Central", "delivery_point": "Country Elevators", "current": "Yes", "grade": "US #1"}
+    }
+  ],
+  "fetch": {
+    "timeout_seconds": 60,
+    "retries": 1,
+    "user_agent": "AgValueTracker/1.0 (+daily grain bid tracker)"
+  },
+  "trigger": {
+    "min_pct_rise": 2.0,
+    "target_comparison": "at_or_above"
+  },
+  "retrigger": {
+    "rearm_after_fall_below_target": true,
+    "additional_rise_pct": 3.0
+  },
+  "reference_file": "reference.csv",
+  "email": {
+    "sender_inbox": "gierer498ai@agentmail.to",
+    "owner_email_env": "OWNER_EMAIL",
+    "memo_extra_recipients": ["atkins-498ai-inbox@agentmail.to"],
+    "test_cc": ["gierer-tester@agentmail.to"],
+    "blocked_domains": ["jmu.edu", "dukes.jmu.edu"]
+  },
+  "report": {
+    "title": "Value Tracker Summary",
+    "prepared_for": "Prepared for: Farm owner, U.S. corn and soybean farm",
+    "verification_notice": "Values are USDA AMS cash bids retrieved in this run. Confirm at the linked USDA source before selling grain.",
+    "timezone": "America/New_York",
+    "earliest_send_hour": 7
+  },
+  "paths": {
+    "live": {
+      "history": "history.json",
+      "escalation_log": "escalation_log.json",
+      "escalations": "escalations.json",
+      "run_log": "run_log.jsonl",
+      "output_dir": "out"
+    },
+    "test": {
+      "history": "test_data/history.json",
+      "escalation_log": "test_data/escalation_log.json",
+      "escalations": "test_data/escalations.json",
+      "run_log": "test_data/run_log.jsonl",
+      "output_dir": "out/test"
+    }
+  }
+}

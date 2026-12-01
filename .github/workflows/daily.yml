@@ -1,0 +1,77 @@
+name: AgValue daily summary
+
+# Lab 6 lesson: scheduled runs can start hours late or be dropped, so there are
+# six triggers every day (weekends included) at :17 past the hour, 11:17-16:17
+# UTC. That covers 7:17-11:17 a.m. ET under EST (now through early March) and
+# 7:17 a.m.-12:17 p.m. ET under EDT. main.py --scheduled sends on the first run
+# that is at/after 7:00 a.m. ET with nothing sent yet that Eastern date; every
+# other run logs a skip reason. A late start never causes a skip by itself.
+on:
+  schedule:
+    - cron: "17 11-16 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run = build PDF only, no email; send = real send (still once per ET date)"
+        type: choice
+        options: [dry-run, send]
+        default: dry-run
+
+permissions:
+  contents: write         # commit history.json, escalation files, and run_log.jsonl
+
+concurrency:
+  group: agvalue-daily
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Run tracker
+        env:
+          MARS_API_KEY: ${{ secrets.MARS_API_KEY }}
+          AGENTMAIL_API_KEY: ${{ secrets.AGENTMAIL_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          EVENT: ${{ github.event_name }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          if [ "$EVENT" = "schedule" ]; then
+            python main.py --scheduled
+          elif [ "$MODE" = "send" ]; then
+            python main.py
+          else
+            python main.py --dry-run
+          fi
+
+      - name: Upload PDF
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: value-summary-${{ github.run_id }}
+          path: out/*.pdf
+          if-no-files-found: ignore
+
+      - name: Commit history and logs
+        if: always()
+        run: |
+          git config user.name "agvalue-bot"
+          git config user.email "agvalue-bot@users.noreply.github.com"
+          git add history.json escalation_log.json escalations.json run_log.jsonl 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "AgValue run $(date -u +%Y-%m-%dT%H:%MZ)"
+            git pull --rebase
+            git push
+          fi

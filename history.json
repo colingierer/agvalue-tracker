@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "items": {
+    "IL-CORN-NC": {
+      "item": "Corn, Illinois North Central",
+      "unit": "USD per bushel",
+      "readings": [
+        {
+          "value": 4.3506,
+          "as_of": "2026-12-01",
+          "retrieved": "2026-12-01T22:02:32+00:00",
+          "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/3192/Report%20Detail",
+          "run_utc": "2026-12-01T22:02:32+00:00"
+        }
+      ]
+    },
+    "NE-CORN-E": {
+      "item": "Corn, Nebraska East",
+      "unit": "USD per bushel",
+      "readings": [
+        {
+          "value": 4.1194,
+          "as_of": "2026-12-01",
+          "retrieved": "2026-12-01T22:02:33+00:00",
+          "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/3225/Report%20Detail",
+          "run_utc": "2026-12-01T22:02:32+00:00"
+        }
+      ]
+    },
+    "KS-CORN-C": {
+      "item": "Corn, Kansas Central",
+      "unit": "USD per bushel",
+      "readings": [
+        {
+          "value": 4.255,
+          "as_of": "2026-12-01",
+          "retrieved": "2026-12-01T22:02:33+00:00",
+          "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/2886/Report%20Detail",
+          "run_utc": "2026-12-01T22:02:32+00:00"
+        }
+      ]
+    },
+    "MN-SOY-S": {
+      "item": "Soybeans, Southern Minnesota South",
+      "unit": "USD per bushel",
+      "readings": [
+        {
+          "value": 12.0767,
+          "as_of": "2026-12-01",
+          "retrieved": "2026-12-01T22:02:34+00:00",
+          "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/3049/Report%20Detail",
+          "run_utc": "2026-12-01T22:02:32+00:00"
+        }
+      ]
+    },
+    "SD-SOY-EC": {
+      "item": "Soybeans, South Dakota East Central",
+      "unit": "USD per bushel",
+      "readings": [
+        {
+          "value": 12.045,
+          "as_of": "2026-12-01",
+          "retrieved": "2026-12-01T22:02:34+00:00",
+          "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/3186/Report%20Detail",
+          "run_utc": "2026-12-01T22:02:32+00:00"
+        }
+      ]
+    },
+    "MO-SOY-NC": {
+      "item": "Soybeans, Missouri North Central",
+      "unit": "USD per bushel",
+      "readings": [
+        {
+          "value": 12.31,
+          "as_of": "2026-12-01",
+          "retrieved": "2026-12-01T22:02:35+00:00",
+          "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/2932/Report%20Detail",
+          "run_utc": "2026-12-01T22:02:32+00:00"
+        }
+      ]
+    }
+  },
+  "runs": [
+    {
+      "run_utc": "2026-12-01T22:02:32+00:00",
+      "run_et": "2026-12-01T17:02:32-05:00",
+      "mode": "live",
+      "dry_run": false,
+      "scheduled": false,
+      "items": [
+        {
+          "item_id": "IL-CORN-NC",
+          "label": "New",
+          "status": "OK",
+          "reason": "",
+          "value": 4.3506,
+          "as_of": "2026-12-01",
+          "previous": null,
+          "pct": null,
+          "attempts": 1
+        },
+        {
+          "item_id": "NE-CORN-E",
+          "label": "New",
+          "status": "OK",
+          "reason": "",
+          "value": 4.1194,
+          "as_of": "2026-12-01",
+          "previous": null,
+          "pct": null,
+          "attempts": 1
+        },
+        {
+          "item_id": "KS-CORN-C",
+          "label": "New",
+          "status": "OK",
+          "reason": "",
+          "value": 4.255,
+          "as_of": "2026-12-01",
+          "previous": null,
+          "pct": null,
+          "attempts": 1
+        },
+        {
+          "item_id": "MN-SOY-S",
+          "label": "New",
+          "status": "OK",
+          "reason": "",
+          "value": 12.0767,
+          "as_of": "2026-12-01",
+          "previous": null,
+          "pct": null,
+          "attempts": 1
+        },
+        {
+          "item_id": "SD-SOY-EC",
+          "label": "New",
+          "status": "OK",
+          "reason": "",
+          "value": 12.045,
+          "as_of": "2026-12-01",
+          "previous": null,
+          "pct": null,
+          "attempts": 1
+        },
+        {
+          "item_id": "MO-SOY-NC",
+          "label": "New",
+          "status": "OK",
+          "reason": "",
+          "value": 12.31,
+          "as_of": "2026-12-01",
+          "previous": null,
+          "pct": null,
+          "attempts": 1
+        }
+      ],
+      "changed": 0,
+      "escalated": [],
+      "duplicates_skipped": [],
+      "triggers_cleared": [],
+      "pages": 1,
+      "omitted": 0,
+      "pdf": "out\\value-summary-2026-12-01.pdf",
+      "send_result": "sent (<010001a233a19120-d70a1455-794d-4537-9ba6-282963c966c6-000000@email.amazonses.com>)",
+      "delivered": true,
+      "skip_reasons": []
+    }
+  ],
+  "last_run_utc": "2026-12-01T22:02:32+00:00",
+  "last_send_date_et": "2026-12-01"
+}

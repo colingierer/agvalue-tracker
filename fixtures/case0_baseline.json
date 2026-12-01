@@ -1,0 +1,11 @@
+{
+  "description": "Baseline: the six live bids from the first fetch (report date 2026-12-01). Run first so later cases have a previous reading.",
+  "readings": {
+    "IL-CORN-NC": {"value": 4.3506, "as_of": "2026-12-01"},
+    "NE-CORN-E":  {"value": 4.1194, "as_of": "2026-12-01"},
+    "KS-CORN-C":  {"value": 4.2550, "as_of": "2026-12-01"},
+    "MN-SOY-S":   {"value": 12.0767, "as_of": "2026-12-01"},
+    "SD-SOY-EC":  {"value": 12.0450, "as_of": "2026-12-01"},
+    "MO-SOY-NC":  {"value": 12.3100, "as_of": "2026-12-01"}
+  }
+}

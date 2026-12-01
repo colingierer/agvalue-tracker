@@ -1,0 +1,7 @@
+item_id,item,business_use,target_or_budget,unit,criticality,owner,decision_deadline
+IL-CORN-NC,"Corn, Illinois North Central","Sell stored 2026 corn, Illinois delivery",4.40,USD per bushel,High,Farm owner,2026-12-31
+MO-SOY-NC,"Soybeans, Missouri North Central","Sell stored 2026 soybeans, Missouri delivery",12.45,USD per bushel,High,Farm owner,2027-01-15
+KS-CORN-C,"Corn, Kansas Central","Price-check corn sales, Kansas delivery",4.35,USD per bushel,Medium,Farm owner,2026-12-31
+SD-SOY-EC,"Soybeans, South Dakota East Central","Price-check soybean sales, South Dakota delivery",12.30,USD per bushel,Medium,Farm owner,2027-01-15
+NE-CORN-E,"Corn, Nebraska East","Corn benchmark, Nebraska delivery",4.50,USD per bushel,Low,Farm owner,2027-02-26
+MN-SOY-S,"Soybeans, Southern Minnesota South","Soybean benchmark, Southern Minnesota delivery",13.00,USD per bushel,Low,Farm owner,2027-02-26

@@ -1,0 +1,6 @@
+agentmail==2.0.25
+python-dotenv==1.2.4
+requests==2.34.2
+reportlab==5.1.0
+pypdf==7.1.0
+tzdata==2026.6
