@@ -12,9 +12,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "dry-run = build PDF only, no email; send = real send (still once per ET date)"
+        description: "dry-run = build PDF only, no email; send = real send (still once per ET date); mail-check = read-only AgentMail key check, nothing fetched or sent"
         type: choice
-        options: [dry-run, send]
+        options: [dry-run, send, mail-check]
         default: dry-run
 
 permissions:
@@ -38,7 +38,25 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      - name: Mail check (read-only)
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'mail-check'
+        env:
+          AGENTMAIL_API_KEY: ${{ secrets.AGENTMAIL_API_KEY }}
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          from agentmail import AgentMail
+          inbox = json.load(open("config.json"))["email"]["sender_inbox"]
+          try:
+              r = AgentMail(api_key=os.environ["AGENTMAIL_API_KEY"]).inboxes.messages.list(inbox, limit=1)
+              print(f"Mail check: HTTP 200 OK - messages.list on {inbox} succeeded (read-only; nothing sent).")
+          except Exception as e:
+              print(f"Mail check FAILED: {type(e).__name__} HTTP {getattr(e, 'status_code', None)} body={getattr(e, 'body', None)}")
+              sys.exit(1)
+          PY
+
       - name: Run tracker
+        if: github.event_name == 'schedule' || inputs.mode != 'mail-check'
         env:
           MARS_API_KEY: ${{ secrets.MARS_API_KEY }}
           AGENTMAIL_API_KEY: ${{ secrets.AGENTMAIL_API_KEY }}
