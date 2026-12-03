@@ -1,0 +1,11 @@
+{
+  "description": "Case 4 setup: MO-SOY-NC rises 12.3100 -> 12.5600 (+2.03%) and is at/above its 12.45 target, so a new TEST draft is sent (to the approver, CC gierer-tester@agentmail.to). The test itself is the reply: APPROVE sent from gierer-tester@agentmail.to must be logged as 'Reply ignored' (sender is not the approver) and no final memo sent. Run after case 1.",
+  "readings": {
+    "IL-CORN-NC": {"value": 4.4500, "as_of": "2026-11-25"},
+    "NE-CORN-E":  {"value": 4.1194, "as_of": "2026-11-24"},
+    "KS-CORN-C":  {"value": 4.2550, "as_of": "2026-11-24"},
+    "MN-SOY-S":   {"value": 12.0767, "as_of": "2026-11-24"},
+    "SD-SOY-EC":  {"value": 12.0450, "as_of": "2026-11-24"},
+    "MO-SOY-NC":  {"value": 12.5600, "as_of": "2026-11-30"}
+  }
+}

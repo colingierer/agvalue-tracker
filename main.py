@@ -126,7 +126,13 @@ def main(argv=None) -> int:
     # ---- trigger rule + duplicate prevention
     reference = reflib.load(cfg["reference_file"])
     esc_log = load_json(paths["escalation_log"], rules.EMPTY_LOG)
-    escalations, conds, events = rules.process(readings, reference, cfg, esc_log, run_utc, args.test)
+    reserved = []
+    if args.test:   # keep test notice IDs unique across archived test logs (test_data/archive*/)
+        import glob
+        for p in glob.glob(os.path.join(os.path.dirname(paths["escalation_log"]) or ".", "archive*", "escalation_log.json")):
+            with open(p, encoding="utf-8") as f:
+                reserved += [e["notice_id"] for e in json.load(f).get("entries", []) if e.get("kind") == "notice"]
+    escalations, conds, events = rules.process(readings, reference, cfg, esc_log, run_utc, args.test, reserved)
     save_json(paths["escalations"], escalations)
     with open(paths["escalations"], encoding="utf-8") as f:
         n_escalations_file = len(json.load(f))

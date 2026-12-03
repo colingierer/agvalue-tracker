@@ -212,17 +212,54 @@ class TrackerFixtures(TempProject):
             self.track(c)
         self.assertEqual(self.escalations(), [])
 
-    def test_case3_no_further_change(self):
-        for c in ("case0_baseline", "case1_meets_rule", "case3_same_item_no_change"):
+    def test_case3_no_further_change_logs_duplicate_only(self):
+        for c in ("case0_baseline", "case1_meets_rule"):
             self.track(c)
-        self.assertEqual(self.escalations(), [])
-        self.assertEqual(len([e for e in self.log()["entries"] if e["kind"] == "notice"]), 1)
+        before = [e for e in self.log()["entries"] if e["kind"] == "notice"][0]
+        self.track("case3_same_item_no_change")
+        self.assertEqual(self.escalations(), [])                       # nothing handed off -> nothing drafted
+        log = self.log()["entries"]
+        notices = [e for e in log if e["kind"] == "notice"]
+        self.assertEqual(len(notices), 1)
+        self.assertEqual(notices[0], before)                           # status, cleared, history unchanged
+        dup = log[-1]
+        self.assertEqual((dup["kind"], dup["status"], dup["item_id"], dup["notice_id"]),
+                         ("event", "Duplicate skipped", "IL-CORN-NC", before["notice_id"]))
+        self.assertIn("no new rise", dup["reason"])
+        with mock.patch.object(mailer, "send_draft") as sd, mock.patch.object(llm, "draft_summary") as ds, \
+             redirect_stdout(io.StringIO()):
+            agent.main(["draft", "--test", "--fixture", "fixtures/case3_same_item_no_change.json"])
+        sd.assert_not_called()
+        ds.assert_not_called()
+
+    def test_below_target_never_logs_duplicate(self):
+        for c in ("case0_baseline", "case1_meets_rule", "case0_baseline"):
+            self.track(c)
+        statuses = [e["status"] for e in self.log()["entries"] if e["kind"] == "event"]
+        self.assertEqual(statuses, ["Trigger cleared"])
+
+    def test_test_ids_unique_across_archives(self):
+        from agvalue.rules import next_notice_id
+        from datetime import date
+        log = {"entries": [{"kind": "notice", "notice_id": "gierer-TEST-2026-1203-01"}]}
+        self.assertEqual(next_notice_id(log, date(2026, 12, 3), True,
+                                        ["gierer-TEST-2026-1203-02", "gierer-TEST-2026-1201-01"]), "gierer-TEST-2026-1203-03")
+        self.assertEqual(next_notice_id({"entries": []}, date(2026, 12, 3), False, ["gierer-TEST-2026-1203-05"]),
+                         "gierer-2026-1203-01")
+        os.makedirs("test_data/archive_x", exist_ok=True)
+        today = datetime.now(TZ).strftime("%Y-%m%d")
+        with open("test_data/archive_x/escalation_log.json", "w", encoding="utf-8") as f:
+            json.dump({"entries": [{"kind": "notice", "notice_id": f"gierer-TEST-{today}-04"}]}, f)
+        self.track("case0_baseline")
+        self.track("case1_meets_rule")
+        self.assertEqual(self.escalations()[0]["notice_id"], f"gierer-TEST-{today}-05")
 
     def test_duplicate_skipped_then_trigger_cleared_rearms(self):
         for c in ("case0_baseline", "case1_meets_rule", "extra_duplicate_skipped"):
             self.track(c)
         self.assertEqual(self.escalations(), [])
         self.assertEqual([e["status"] for e in self.log()["entries"]], [None, "Duplicate skipped"])
+        self.assertIn("below the re-trigger threshold", self.log()["entries"][-1]["reason"])
 
     def test_future_fixture_date_refused(self):
         from agvalue.sources import read_fixture_item

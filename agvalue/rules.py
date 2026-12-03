@@ -40,12 +40,14 @@ def evaluate(r, ref_row, trig_cfg: dict) -> dict:
     }
 
 
-def next_notice_id(log, day_et: date, test_mode: bool = False) -> str:
+def next_notice_id(log, day_et: date, test_mode: bool = False, reserved_ids=()) -> str:
     """gierer-YYYY-MMDD-NN (live) or gierer-TEST-YYYY-MMDD-NN (test mode):
-    Eastern date plus a per-day sequence number."""
+    Eastern date plus a per-day sequence number. `reserved_ids` (e.g. notice
+    IDs in archived test logs) are never reused."""
     prefix = f"gierer-{'TEST-' if test_mode else ''}{day_et:%Y}-{day_et:%m%d}-"
-    used = [e["notice_id"] for e in log["entries"] if e.get("kind") == "notice" and e["notice_id"].startswith(prefix)]
-    return f"{prefix}{len(used) + 1:02d}"
+    ids = [e["notice_id"] for e in log["entries"] if e.get("kind") == "notice"] + list(reserved_ids)
+    seqs = [int(i[len(prefix):]) for i in ids if i.startswith(prefix) and i[len(prefix):].isdigit()]
+    return f"{prefix}{max(seqs, default=0) + 1:02d}"
 
 
 def _notices(log, item_id):
@@ -57,7 +59,7 @@ def active_notice(log, item_id):
     return ns[-1] if ns else None
 
 
-def process(readings, reference: dict, cfg: dict, log: dict, run_utc: str, test_mode: bool):
+def process(readings, reference: dict, cfg: dict, log: dict, run_utc: str, test_mode: bool, reserved_ids=()):
     """Returns (escalations, conditions_by_item, events). Mutates `log` in
     memory; the caller saves it only when the run is delivered."""
     trig, retrig = cfg["trigger"], cfg["retrigger"]
@@ -86,6 +88,21 @@ def process(readings, reference: dict, cfg: dict, log: dict, run_utc: str, test_
             events.append(ev)
             act = None
 
+        if act and c["cond_b_target_met"] and not c["both_met"]:
+            # Still at/above target while a notice is active, without a new rise:
+            # log a "Duplicate skipped" row ONLY. Never drafts, never sends, and
+            # never changes the active notice's status or cleared flag.
+            need = round(act["trigger_values"]["current_value"] * (1 + add_pct / 100), 4)
+            ev = {"kind": "event", "notice_id": act["notice_id"], "item_id": r.item_id, "item": r.item,
+                  "trigger_values": {"previous_value": r.previous, "current_value": r.value, **c,
+                                     "original_trigger_value": act["trigger_values"]["current_value"],
+                                     "retrigger_needs_at_least": need},
+                  "status": "Duplicate skipped", "reason": "still at or above target with an active notice; no new rise",
+                  "timestamps": {"logged_utc": run_utc}}
+            log["entries"].append(ev)
+            events.append(ev)
+            continue
+
         if not c["both_met"]:
             continue
 
@@ -96,14 +113,15 @@ def process(readings, reference: dict, cfg: dict, log: dict, run_utc: str, test_
                 ev = {"kind": "event", "notice_id": act["notice_id"], "item_id": r.item_id, "item": r.item,
                       "trigger_values": {**trigger_values, "original_trigger_value": act["trigger_values"]["current_value"],
                                          "retrigger_needs_at_least": need},
-                      "status": "Duplicate skipped", "timestamps": {"logged_utc": run_utc}}
+                      "status": "Duplicate skipped", "reason": "met the rule again but below the re-trigger threshold",
+                      "timestamps": {"logged_utc": run_utc}}
                 log["entries"].append(ev)
                 events.append(ev)
                 continue
             act.setdefault("timestamps", {})["superseded_utc"] = run_utc
             act["cleared"] = True   # superseded by the new notice below
 
-        notice_id = next_notice_id(log, day_et, test_mode)
+        notice_id = next_notice_id(log, day_et, test_mode, reserved_ids)
         notice = {"kind": "notice", "notice_id": notice_id, "item_id": r.item_id, "item": r.item,
                   "trigger_values": trigger_values, "status": INITIAL_STATUS, "cleared": False,
                   "status_history": [],

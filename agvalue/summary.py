@@ -88,7 +88,7 @@ class Summary:
                 notes.append(f"{r.item}: first reading (report date {fmt_date(r.as_of)}); no previous value to compare.")
         for e in self.duplicate_events:
             tv = e["trigger_values"]
-            notes.append(f"Duplicate skipped: {e['item']} met the rule again at ${tv['current_value']:.4f}, but notice "
+            notes.append(f"Duplicate skipped: {e['item']} is at ${tv['current_value']:.4f} (at/above target) and notice "
                          f"{e['notice_id']} is still active (re-trigger needs ${tv['retrigger_needs_at_least']:.4f} "
                          f"or a fall below target first). No new notice drafted.")
         for e in self.clear_events:
