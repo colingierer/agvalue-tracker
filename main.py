@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
@@ -36,6 +37,13 @@ def say(msg: str):
     if path:
         with open(path, "a", encoding="utf-8") as f:
             f.write(msg + "\n\n")
+
+
+def idempotency_key(today_et: str, run_utc: str, test_mode: bool) -> str:
+    """AgentMail allows only A-Z a-z 0-9 - . _ ~ in Idempotency-Key. Live: one
+    key per ET date; test: one per run."""
+    raw = f"agvalue-test-{run_utc}" if test_mode else f"agvalue-{today_et}"
+    return re.sub(r"[^A-Za-z0-9._~-]", "-", raw)
 
 
 def main(argv=None) -> int:
@@ -194,7 +202,7 @@ def main(argv=None) -> int:
         send_result = "skipped"
     else:
         try:
-            key = f"agvalue-{'test-' + run_utc if args.test else today_et}"
+            key = idempotency_key(today_et, run_utc, args.test)
             msg_id = send_summary(cfg["email"], subject, body, pdf, os.path.basename(pdf_path), idempotency_key=key)
             send_result, sent_date = f"sent ({msg_id})", today_et
         except RecipientBlocked as exc:

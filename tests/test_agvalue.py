@@ -335,6 +335,16 @@ class LiveSendGuard(TempProject):
         chk.assert_not_called()
 
 
+class IdempotencyKeys(unittest.TestCase):
+    def test_keys_use_only_allowed_characters(self):
+        import re
+        for key in (tracker.idempotency_key("2026-12-04", "2026-12-04T12:17:30+00:00", False),
+                    tracker.idempotency_key("2026-12-04", "2026-12-04T12:17:30+00:00", True),
+                    "agvalue-draft-test-gierer-TEST-2026-1203-03", "agvalue-final-gierer-2026-1204-01"):
+            self.assertRegex(key, r"^[A-Za-z0-9._~-]+$")
+        self.assertEqual(tracker.idempotency_key("2026-12-04", "x", False), "agvalue-2026-12-04")
+
+
 class OnePage(unittest.TestCase):
     def test_overflow_trims_and_notes(self):
         cfg = base_cfg()
