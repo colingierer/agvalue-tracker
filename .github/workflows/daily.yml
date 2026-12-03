@@ -29,7 +29,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      # ref: main = check out the branch tip when the job STARTS (not the commit
+      # current when it was triggered), so a run queued behind another run sees
+      # that run's committed history.json and its once-per-date guard.
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - uses: actions/setup-python@v5
         with:

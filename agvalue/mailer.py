@@ -157,6 +157,9 @@ def send_final(email_cfg: dict, notice: dict, subject: str, body: str, pdf: byte
 
 def list_messages(email_cfg: dict, after=None):
     """All messages in the sender inbox (metadata), oldest first."""
+    from datetime import timezone
+    if after is not None and after.tzinfo is not None:
+        after = after.astimezone(timezone.utc)   # AgentMail requires UTC ('...Z')
     client, out, token = _client(), [], None
     while True:
         resp = client.inboxes.messages.list(email_cfg["sender_inbox"], limit=100, page_token=token,
@@ -169,3 +172,23 @@ def list_messages(email_cfg: dict, after=None):
 
 def get_message(email_cfg: dict, message_id: str):
     return _client().inboxes.messages.get(email_cfg["sender_inbox"], message_id)
+
+
+def summary_already_sent(email_cfg: dict, date_et: str, after=None, timeout_s: int = 20) -> str | None:
+    """Read-only duplicate check against AgentMail itself: return the message id
+    of a live '[Value Summary] <date_et>' already sent from the sender inbox,
+    else None. Raises on any API error/timeout (the caller logs it and still
+    sends; the history.json guard still applies)."""
+    from datetime import timezone
+    inbox = email_cfg["sender_inbox"].lower()
+    want = f"[Value Summary] {date_et}"
+    if after is not None and after.tzinfo is not None:
+        after = after.astimezone(timezone.utc)   # AgentMail requires UTC ('...Z')
+    resp = _client().inboxes.messages.list(email_cfg["sender_inbox"], limit=50, subject=[want], after=after,
+                                           request_options={"timeout_in_seconds": timeout_s, "max_retries": 1})
+    for m in getattr(resp, "messages", None) or []:
+        frm = (getattr(m, "from_", "") or "").lower()
+        subj = getattr(m, "subject", "") or ""
+        if inbox in frm and subj.startswith(want):
+            return getattr(m, "message_id", "") or "found"
+    return None

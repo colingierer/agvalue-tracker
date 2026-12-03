@@ -124,6 +124,19 @@ class Recipients(unittest.TestCase):
         to, cc = mailer.memo_recipients(self.em, False)
         self.assertEqual(to, [OWNER, "atkins-498ai-inbox@agentmail.to"])
 
+    def test_duplicate_check_sends_utc_after_and_matches_live_subject_only(self):
+        msgs = [SimpleNamespace(from_="gierer498ai@agentmail.to", subject="[TEST] [Value Summary] 2026-12-04 | 0 changed | 0 escalated", message_id="<t>"),
+                SimpleNamespace(from_="AgValue <gierer498ai@agentmail.to>", subject="[Value Summary] 2026-12-04 | 1 changed | 0 escalated", message_id="<live>")]
+        with mock.patch.object(mailer, "_client") as cl:
+            cl.return_value.inboxes.messages.list.return_value = SimpleNamespace(messages=msgs)
+            found = mailer.summary_already_sent(self.em, "2026-12-04", after=datetime(2026, 12, 4, tzinfo=TZ))
+            after = cl.return_value.inboxes.messages.list.call_args.kwargs["after"]
+        self.assertEqual(found, "<live>")
+        self.assertEqual(after.utcoffset(), timedelta(0))
+        with mock.patch.object(mailer, "_client") as cl:
+            cl.return_value.inboxes.messages.list.return_value = SimpleNamespace(messages=msgs[:1])
+            self.assertIsNone(mailer.summary_already_sent(self.em, "2026-12-04"))
+
     def test_send_final_never_calls_api_without_approval(self):
         with mock.patch.object(mailer, "_client") as cl:
             with self.assertRaises(mailer.ApprovalRequired):
@@ -234,6 +247,55 @@ class TrackerFixtures(TempProject):
         labels = {i["item_id"]: i["label"] for i in last["items"]}
         self.assertEqual(labels["KS-CORN-C"], "Failed")
         self.assertEqual(labels["MN-SOY-S"], "Failed")
+
+
+class LiveSendGuard(TempProject):
+    """main.py live send path with the AgentMail duplicate check (no network)."""
+
+    def live(self):
+        fx = json.load(open("fixtures/case0_baseline.json", encoding="utf-8"))
+        from agvalue.sources import read_fixture_item
+        fake = lambda item, src, fetch, today: read_fixture_item(item, fx, today)
+        return mock.patch.object(tracker, "read_item", side_effect=fake)
+
+    def run_live(self, check):
+        with self.live(), mock.patch.object(tracker, "summary_already_sent", **check), \
+             mock.patch.object(tracker, "send_summary", return_value="<sent-id>") as ss:
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = tracker.main([])
+        return rc, buf.getvalue(), ss
+
+    def history(self):
+        return json.load(open("history.json", encoding="utf-8"))
+
+    def test_already_sent_in_agentmail_skips(self):
+        rc, out, ss = self.run_live({"return_value": "<earlier>"})
+        self.assertEqual(rc, 0)
+        ss.assert_not_called()
+        self.assertIn("No second summary sent", out)
+        self.assertIsNotNone(self.history()["last_send_date_et"])
+        self.assertEqual(self.history()["items"], {})        # nothing marked reported
+
+    def test_check_failure_still_sends(self):
+        rc, out, ss = self.run_live({"side_effect": TimeoutError("timed out")})
+        self.assertEqual(rc, 0)
+        ss.assert_called_once()
+        self.assertIn("duplicate check FAILED", out)
+
+    def test_not_sent_yet_sends_then_history_guard_blocks_second(self):
+        rc, _, ss = self.run_live({"return_value": None})
+        ss.assert_called_once()
+        rc2, out2, ss2 = self.run_live({"return_value": None})
+        ss2.assert_not_called()
+        self.assertIn("already sent for", out2)
+
+    def test_test_mode_and_dry_run_never_call_check(self):
+        with mock.patch.object(tracker, "summary_already_sent") as chk:
+            self.track("case0_baseline")
+            with self.live(), redirect_stdout(io.StringIO()):
+                tracker.main(["--dry-run"])
+        chk.assert_not_called()
 
 
 class OnePage(unittest.TestCase):

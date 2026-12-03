@@ -23,7 +23,7 @@ from dotenv import load_dotenv
 
 from agvalue import reference as reflib
 from agvalue import rules, runlog
-from agvalue.mailer import RecipientBlocked, send_summary, summary_recipients
+from agvalue.mailer import RecipientBlocked, send_summary, summary_already_sent, summary_recipients
 from agvalue.sources import read_fixture_item, read_item
 from agvalue.store import History, load_json, save_json
 from agvalue.summary import Summary, page_count, render_one_page
@@ -166,11 +166,26 @@ def main(argv=None) -> int:
     print(f"PDF: {pdf_path} ({pages} page, {omitted} items omitted)")
     print(f"Subject: {subject}")
 
-    sent_date = None
+    sent_date, dup_check, already = None, None, None
+    if not args.dry_run and not args.test and pages == 1:
+        # Second guard, independent of git timing: ask AgentMail whether today's
+        # live summary already went out. If this check fails, log it and send
+        # anyway (a check failure must never cause a missed day); the
+        # history.json guard above still applied.
+        try:
+            day_start = now_et.replace(hour=0, minute=0, second=0, microsecond=0)
+            already = summary_already_sent(cfg["email"], today_et, after=day_start)
+            dup_check = f"AgentMail check: {'already sent (' + already + ')' if already else 'no summary sent yet today'}"
+        except Exception as exc:
+            dup_check = (f"AgentMail duplicate check FAILED ({type(exc).__name__}, HTTP {getattr(exc, 'status_code', None)}); "
+                         f"sending anyway - history.json guard still applied")
+        say(dup_check)
     if pages != 1:
         send_result = f"NOT SENT: PDF is {pages} pages"
     elif args.dry_run:
         send_result = "dry run (not sent)"
+    elif already:
+        send_result = "skipped"
     else:
         try:
             key = f"agvalue-{'test-' + run_utc if args.test else today_et}"
@@ -184,6 +199,10 @@ def main(argv=None) -> int:
             send_result = f"send failed: {type(exc).__name__} (HTTP {status}): {str(detail)[:400]}"
     say(f"Send: {send_result}")
 
+    skip_reasons = []
+    if already:
+        skip_reasons.append(f"already sent for {today_et} ET (found in AgentMail: {already})")
+        say(f"SKIPPED: {skip_reasons[0]}. No second summary sent.")
     delivered = sent_date is not None or (args.dry_run and args.save)
     entry = {**base_log,
              "items": [{"item_id": r.item_id, "label": r.label, "status": r.status, "reason": r.reason,
@@ -193,16 +212,19 @@ def main(argv=None) -> int:
              "duplicates_skipped": [e["item_id"] for e in summary.duplicate_events],
              "triggers_cleared": [e["item_id"] for e in summary.clear_events],
              "pages": pages, "omitted": omitted, "pdf": pdf_path, "send_result": send_result,
-             "delivered": delivered, "skip_reasons": []}
+             "delivered": delivered, "skip_reasons": skip_reasons, "dup_check": dup_check}
     if not args.dry_run or args.save:
         history.record_run(entry, readings, delivered, sent_date)
+        if already:
+            history.data["last_send_date_et"] = today_et   # later runs today skip at the cheap history guard
         history.save()
         if delivered:
             save_json(paths["escalation_log"], esc_log)
-    runlog.append(paths["run_log"], {**entry, "result": "ok" if send_result.startswith(("sent", "dry run")) else "error"})
+    ok = send_result.startswith(("sent", "dry run", "skipped"))
+    runlog.append(paths["run_log"], {**entry, "result": ("skipped" if already else "ok") if ok else "error"})
     if send_result.startswith("refused"):
         return 2
-    return 0 if send_result.startswith(("sent", "dry run")) else 1
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
