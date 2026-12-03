@@ -149,8 +149,9 @@ def read_item(item: dict, src_cfg: dict, fetch_cfg: dict, today_et: date) -> Rea
     return rd
 
 
-def read_fixture_item(item: dict, fixture: dict) -> Reading:
-    """Test mode: build a reading from fixtures/ instead of the live API."""
+def read_fixture_item(item: dict, fixture: dict, today: date | None = None) -> Reading:
+    """Test mode: build a reading from fixtures/ instead of the live API.
+    A fixture report date after today is refused (never a future date)."""
     retrieved = datetime.now(timezone.utc).isoformat(timespec="seconds")
     rd = Reading(item["item_id"], item["item"], item["unit"], item["source_url"], retrieved, attempts=1)
     entry = (fixture.get("readings") or {}).get(item["item_id"])
@@ -163,5 +164,13 @@ def read_fixture_item(item: dict, fixture: dict) -> Reading:
         if v is None:
             rd.status, rd.reason = "FAILED", "no data found (fixture value not a number)"
         else:
-            rd.value, rd.as_of = round(v, 4), str(entry.get("as_of") or NOT_STATED)
+            as_of = str(entry.get("as_of") or NOT_STATED)
+            try:
+                future = today is not None and date.fromisoformat(as_of) > today
+            except ValueError:
+                future = False
+            if future:
+                rd.status, rd.reason = "FAILED", f"no data found (fixture report date {as_of} is in the future)"
+            else:
+                rd.value, rd.as_of = round(v, 4), as_of
     return rd

@@ -1,11 +1,27 @@
 {
   "description": "Extra: KS-CORN-C times out and MN-SOY-S returns no data. Both must be labelled Failed (never No change) and named in the summary header.",
   "readings": {
-    "IL-CORN-NC": {"value": 4.4500, "as_of": "2026-12-02"},
-    "NE-CORN-E":  {"value": 4.1194, "as_of": "2026-12-01"},
-    "KS-CORN-C":  {"fail": "timeout"},
-    "MN-SOY-S":   {"fail": "no data found (no matching row in lookback window)"},
-    "SD-SOY-EC":  {"value": 12.0450, "as_of": "2026-12-01"},
-    "MO-SOY-NC":  {"value": 12.3100, "as_of": "2026-12-01"}
+    "IL-CORN-NC": {
+      "value": 4.45,
+      "as_of": "2026-11-25"
+    },
+    "NE-CORN-E": {
+      "value": 4.1194,
+      "as_of": "2026-11-24"
+    },
+    "KS-CORN-C": {
+      "fail": "timeout"
+    },
+    "MN-SOY-S": {
+      "fail": "no data found (no matching row in lookback window)"
+    },
+    "SD-SOY-EC": {
+      "value": 12.045,
+      "as_of": "2026-11-24"
+    },
+    "MO-SOY-NC": {
+      "value": 12.31,
+      "as_of": "2026-11-24"
+    }
   }
 }

@@ -25,7 +25,14 @@
       "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/3192/Report%20Detail",
       "value_field": "avg_price",
       "unit": "USD per bushel",
-      "row_filter": {"commodity": "Corn", "trade_loc": "North Central", "delivery_point": "Country Elevators", "current": "Yes", "grade": "US #2", "class": "Yellow"}
+      "row_filter": {
+        "commodity": "Corn",
+        "trade_loc": "North Central",
+        "delivery_point": "Country Elevators",
+        "current": "Yes",
+        "grade": "US #2",
+        "class": "Yellow"
+      }
     },
     {
       "item_id": "NE-CORN-E",
@@ -35,7 +42,14 @@
       "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/3225/Report%20Detail",
       "value_field": "avg_price",
       "unit": "USD per bushel",
-      "row_filter": {"commodity": "Corn", "trade_loc": "East", "delivery_point": "Country Elevators", "current": "Yes", "grade": "US #2", "class": "Yellow"}
+      "row_filter": {
+        "commodity": "Corn",
+        "trade_loc": "East",
+        "delivery_point": "Country Elevators",
+        "current": "Yes",
+        "grade": "US #2",
+        "class": "Yellow"
+      }
     },
     {
       "item_id": "KS-CORN-C",
@@ -45,7 +59,14 @@
       "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/2886/Report%20Detail",
       "value_field": "avg_price",
       "unit": "USD per bushel",
-      "row_filter": {"commodity": "Corn", "trade_loc": "Central", "delivery_point": "Country Elevators", "current": "Yes", "grade": "US #2", "class": "Yellow"}
+      "row_filter": {
+        "commodity": "Corn",
+        "trade_loc": "Central",
+        "delivery_point": "Country Elevators",
+        "current": "Yes",
+        "grade": "US #2",
+        "class": "Yellow"
+      }
     },
     {
       "item_id": "MN-SOY-S",
@@ -55,7 +76,13 @@
       "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/3049/Report%20Detail",
       "value_field": "avg_price",
       "unit": "USD per bushel",
-      "row_filter": {"commodity": "Soybeans", "trade_loc": "South", "delivery_point": "Country Elevators", "current": "Yes", "grade": "US #1"}
+      "row_filter": {
+        "commodity": "Soybeans",
+        "trade_loc": "South",
+        "delivery_point": "Country Elevators",
+        "current": "Yes",
+        "grade": "US #1"
+      }
     },
     {
       "item_id": "SD-SOY-EC",
@@ -65,7 +92,13 @@
       "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/3186/Report%20Detail",
       "value_field": "avg_price",
       "unit": "USD per bushel",
-      "row_filter": {"commodity": "Soybeans", "trade_loc": "East Central", "delivery_point": "Country Elevators", "current": "Yes", "grade": "US #1"}
+      "row_filter": {
+        "commodity": "Soybeans",
+        "trade_loc": "East Central",
+        "delivery_point": "Country Elevators",
+        "current": "Yes",
+        "grade": "US #1"
+      }
     },
     {
       "item_id": "MO-SOY-NC",
@@ -75,7 +108,13 @@
       "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/2932/Report%20Detail",
       "value_field": "avg_price",
       "unit": "USD per bushel",
-      "row_filter": {"commodity": "Soybeans", "trade_loc": "North Central", "delivery_point": "Country Elevators", "current": "Yes", "grade": "US #1"}
+      "row_filter": {
+        "commodity": "Soybeans",
+        "trade_loc": "North Central",
+        "delivery_point": "Country Elevators",
+        "current": "Yes",
+        "grade": "US #1"
+      }
     }
   ],
   "fetch": {
@@ -95,9 +134,16 @@
   "email": {
     "sender_inbox": "gierer498ai@agentmail.to",
     "owner_email_env": "OWNER_EMAIL",
-    "memo_extra_recipients": ["atkins-498ai-inbox@agentmail.to"],
-    "test_cc": ["gierer-tester@agentmail.to"],
-    "blocked_domains": ["jmu.edu", "dukes.jmu.edu"]
+    "memo_extra_recipients": [
+      "atkins-498ai-inbox@agentmail.to"
+    ],
+    "test_cc": [
+      "gierer-tester@agentmail.to"
+    ],
+    "blocked_domains": [
+      "jmu.edu",
+      "dukes.jmu.edu"
+    ]
   },
   "report": {
     "title": "Value Tracker Summary",
@@ -121,5 +167,20 @@
       "run_log": "test_data/run_log.jsonl",
       "output_dir": "out/test"
     }
+  },
+  "agent": {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "max_tokens": 16000,
+    "fallbacks": null,
+    "fallback_beta": "server-side-fallback-2026-07-01",
+    "api_key_env": "ANTHROPIC_API_KEY",
+    "reminder_after_hours": 24,
+    "memo_filename": "gierer_value_notification.pdf",
+    "approver_name": "Colin Gierer",
+    "memo_to": "Farm Management Team, U.S. grain farm",
+    "memo_from": "AgValue Escalation Agent, AI-drafted",
+    "verification_notice": "AI-drafted. Approver has confirmed values against linked sources.",
+    "policy_deadline": "Respond within 24 hours of the draft (policy)"
   }
 }

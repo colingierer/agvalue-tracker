@@ -72,12 +72,35 @@ jobs:
             python main.py --dry-run
           fi
 
+      # Phase 2. Runs after the tracker has already sent the summary and is
+      # continue-on-error, so an agent problem can never block or undo the
+      # morning send. It acts only on handoffs whose notice status is still
+      # null, so the later :17 runs each day draft nothing twice.
+      - name: Escalation agent (draft)
+        if: always() && (github.event_name == 'schedule' || inputs.mode != 'mail-check')
+        continue-on-error: true
+        env:
+          MARS_API_KEY: ${{ secrets.MARS_API_KEY }}
+          AGENTMAIL_API_KEY: ${{ secrets.AGENTMAIL_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          EVENT: ${{ github.event_name }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          if [ "$EVENT" != "schedule" ] && [ "$MODE" != "send" ]; then
+            python -m agvalue.agent draft --dry-run
+          else
+            python -m agvalue.agent draft
+          fi
+
       - name: Upload PDF
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: value-summary-${{ github.run_id }}
-          path: out/*.pdf
+          path: |
+            out/*.pdf
+            out/memos/**/*.pdf
           if-no-files-found: ignore
 
       - name: Commit history and logs

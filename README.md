@@ -142,3 +142,50 @@ permissions → Save** (needed to commit history back to the repo).
 per-item label/status/reason/value/report date/percent/attempts, items
 escalated, duplicates skipped, triggers cleared, page count, send result, and
 skip reasons.
+
+## Phase 2: Escalation agent (`agvalue/agent.py`)
+
+```bash
+python -m agvalue.agent draft            # after the tracker: draft + send DRAFT memos for new handoffs
+python -m agvalue.agent poll             # read replies; APPROVE -> final memo, REJECT -> nothing, 24 h -> one reminder
+python -m agvalue.agent draft --test --fixture fixtures/case1_meets_rule.json   # test mode (re-fetch reads the fixture)
+python -m agvalue.agent poll --test
+```
+
+Add `--dry-run` to either command to send nothing and leave the log unchanged.
+
+- **Input:** only `escalations.json` (the tracker's handoff), plus `reference.csv`,
+  the re-trigger rule in `config.json`, and `escalation_log.json`. Only notices
+  whose status is still `null` are drafted, so repeated runs never draft twice.
+- **Before drafting:** duplicate check (logs `Duplicate skipped`), then a
+  re-fetch from USDA; if the bid no longer meets the trigger rule the notice is
+  set to `Trigger cleared` with the message "Trigger cleared before draft".
+- **Summary:** two sentences from the Claude API (`agent.model` in
+  `config.json`, key `ANTHROPIC_API_KEY`, which must start with `sk-ant-`). The
+  model gets only the handoff entry and the reference row. Code checks that
+  there are exactly two sentences and that every number appears in the input;
+  otherwise the draft is rejected, a fixed template sentence is used, and the
+  rejection is logged. An API error stops that item (no silent template).
+- **Memo:** one-page `gierer_value_notification.pdf` (page count checked), notice
+  IDs `gierer-YYYY-MMDD-NN` (`gierer-TEST-…` in test mode).
+- **Approval gate:** the DRAFT goes only to `OWNER_EMAIL` (plus
+  `gierer-tester@agentmail.to` as CC in test mode). A decision is accepted only
+  from `OWNER_EMAIL`, on the draft's thread, with APPROVE or REJECT as the first
+  word; every other reply is logged as a `Reply ignored` event with the sender
+  and reason. The final memo goes to `OWNER_EMAIL` and
+  `atkins-498ai-inbox@agentmail.to` and is refused in code without a logged,
+  accepted APPROVE. jmu.edu / dukes.jmu.edu are refused for every send.
+- **Statuses:** `null` at handoff → Drafted → Approved / Rejected / Reminder
+  sent; Trigger cleared and Duplicate skipped as described above.
+- **Workflows:** `daily.yml` runs `agent draft` after the tracker
+  (`continue-on-error`, so it can never block the summary). `approvals.yml`
+  runs `agent poll` hourly at :47 and commits `escalation_log.json`.
+  Repository secrets: add `ANTHROPIC_API_KEY` alongside the other four.
+
+## Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+AgentMail and the Claude API are mocked; nothing is sent or billed.

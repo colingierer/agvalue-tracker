@@ -110,7 +110,7 @@ def main(argv=None) -> int:
             return 2
         with open(args.fixture, encoding="utf-8") as f:
             fixture = json.load(f)   # simulated data only
-        readings = [read_fixture_item(item, fixture) for item in cfg["items"]]
+        readings = [read_fixture_item(item, fixture, now_et.date()) for item in cfg["items"]]
     else:
         readings = [read_item(item, cfg["source"], cfg["fetch"], now_et.date()) for item in cfg["items"]]
     history.label(readings)

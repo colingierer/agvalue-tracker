@@ -40,9 +40,10 @@ def evaluate(r, ref_row, trig_cfg: dict) -> dict:
     }
 
 
-def next_notice_id(log, day_et: date) -> str:
-    """gierer-YYYY-MMDD-NN: Eastern date plus a per-day sequence number."""
-    prefix = f"gierer-{day_et:%Y}-{day_et:%m%d}-"
+def next_notice_id(log, day_et: date, test_mode: bool = False) -> str:
+    """gierer-YYYY-MMDD-NN (live) or gierer-TEST-YYYY-MMDD-NN (test mode):
+    Eastern date plus a per-day sequence number."""
+    prefix = f"gierer-{'TEST-' if test_mode else ''}{day_et:%Y}-{day_et:%m%d}-"
     used = [e["notice_id"] for e in log["entries"] if e.get("kind") == "notice" and e["notice_id"].startswith(prefix)]
     return f"{prefix}{len(used) + 1:02d}"
 
@@ -102,7 +103,7 @@ def process(readings, reference: dict, cfg: dict, log: dict, run_utc: str, test_
             act.setdefault("timestamps", {})["superseded_utc"] = run_utc
             act["cleared"] = True   # superseded by the new notice below
 
-        notice_id = next_notice_id(log, day_et)
+        notice_id = next_notice_id(log, day_et, test_mode)
         notice = {"kind": "notice", "notice_id": notice_id, "item_id": r.item_id, "item": r.item,
                   "trigger_values": trigger_values, "status": INITIAL_STATUS, "cleared": False,
                   "status_history": [],

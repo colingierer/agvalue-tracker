@@ -1,11 +1,29 @@
 {
   "description": "Case 2: values change but each meets only one condition. NE-CORN-E +2.20% (rise met) but 4.2100 < target 4.50. MO-SOY-NC 12.4600 >= target 12.45 but only +1.22% (rise not met). No escalation.",
   "readings": {
-    "IL-CORN-NC": {"value": 4.4500, "as_of": "2026-12-02"},
-    "NE-CORN-E":  {"value": 4.2100, "as_of": "2026-12-03"},
-    "KS-CORN-C":  {"value": 4.2550, "as_of": "2026-12-01"},
-    "MN-SOY-S":   {"value": 12.0767, "as_of": "2026-12-01"},
-    "SD-SOY-EC":  {"value": 12.0450, "as_of": "2026-12-01"},
-    "MO-SOY-NC":  {"value": 12.4600, "as_of": "2026-12-03"}
+    "IL-CORN-NC": {
+      "value": 4.45,
+      "as_of": "2026-11-25"
+    },
+    "NE-CORN-E": {
+      "value": 4.21,
+      "as_of": "2026-11-30"
+    },
+    "KS-CORN-C": {
+      "value": 4.255,
+      "as_of": "2026-11-24"
+    },
+    "MN-SOY-S": {
+      "value": 12.0767,
+      "as_of": "2026-11-24"
+    },
+    "SD-SOY-EC": {
+      "value": 12.045,
+      "as_of": "2026-11-24"
+    },
+    "MO-SOY-NC": {
+      "value": 12.46,
+      "as_of": "2026-11-30"
+    }
   }
 }
