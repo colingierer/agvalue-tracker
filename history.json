@@ -46,6 +46,13 @@
           "retrieved": "2026-12-07T14:40:22+00:00",
           "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/3192/Report%20Detail",
           "run_utc": "2026-12-07T14:40:22+00:00"
+        },
+        {
+          "value": 4.2713,
+          "as_of": "2026-12-08",
+          "retrieved": "2026-12-08T22:21:57+00:00",
+          "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/3192/Report%20Detail",
+          "run_utc": "2026-12-08T22:21:57+00:00"
         }
       ]
     },
@@ -94,6 +101,13 @@
           "retrieved": "2026-12-07T14:40:23+00:00",
           "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/3225/Report%20Detail",
           "run_utc": "2026-12-07T14:40:22+00:00"
+        },
+        {
+          "value": 4.14,
+          "as_of": "2026-12-08",
+          "retrieved": "2026-12-08T22:21:58+00:00",
+          "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/3225/Report%20Detail",
+          "run_utc": "2026-12-08T22:21:57+00:00"
         }
       ]
     },
@@ -142,6 +156,13 @@
           "retrieved": "2026-12-07T14:40:23+00:00",
           "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/2886/Report%20Detail",
           "run_utc": "2026-12-07T14:40:22+00:00"
+        },
+        {
+          "value": 4.185,
+          "as_of": "2026-12-08",
+          "retrieved": "2026-12-08T22:21:58+00:00",
+          "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/2886/Report%20Detail",
+          "run_utc": "2026-12-08T22:21:57+00:00"
         }
       ]
     },
@@ -190,6 +211,13 @@
           "retrieved": "2026-12-07T14:40:25+00:00",
           "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/3049/Report%20Detail",
           "run_utc": "2026-12-07T14:40:22+00:00"
+        },
+        {
+          "value": 12.0383,
+          "as_of": "2026-12-08",
+          "retrieved": "2026-12-08T22:21:58+00:00",
+          "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/3049/Report%20Detail",
+          "run_utc": "2026-12-08T22:21:57+00:00"
         }
       ]
     },
@@ -238,6 +266,13 @@
           "retrieved": "2026-12-07T14:40:25+00:00",
           "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/3186/Report%20Detail",
           "run_utc": "2026-12-07T14:40:22+00:00"
+        },
+        {
+          "value": 12.0069,
+          "as_of": "2026-12-08",
+          "retrieved": "2026-12-08T22:21:58+00:00",
+          "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/3186/Report%20Detail",
+          "run_utc": "2026-12-08T22:21:57+00:00"
         }
       ]
     },
@@ -286,6 +321,13 @@
           "retrieved": "2026-12-07T14:40:25+00:00",
           "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/2932/Report%20Detail",
           "run_utc": "2026-12-07T14:40:22+00:00"
+        },
+        {
+          "value": 12.245,
+          "as_of": "2026-12-08",
+          "retrieved": "2026-12-08T22:21:59+00:00",
+          "source_url": "https://marsapi.ams.usda.gov/services/v1.1/reports/2932/Report%20Detail",
+          "run_utc": "2026-12-08T22:21:57+00:00"
         }
       ]
     }
@@ -804,8 +846,94 @@
       "delivered": true,
       "skip_reasons": [],
       "dup_check": "AgentMail check: no summary sent yet today"
+    },
+    {
+      "run_utc": "2026-12-08T22:21:57+00:00",
+      "run_et": "2026-12-08T17:21:57-05:00",
+      "mode": "live",
+      "dry_run": false,
+      "scheduled": true,
+      "items": [
+        {
+          "item_id": "IL-CORN-NC",
+          "label": "Changed",
+          "status": "OK",
+          "reason": "",
+          "value": 4.2713,
+          "as_of": "2026-12-08",
+          "previous": 4.3363,
+          "pct": -1.5,
+          "attempts": 1
+        },
+        {
+          "item_id": "NE-CORN-E",
+          "label": "Changed",
+          "status": "OK",
+          "reason": "",
+          "value": 4.14,
+          "as_of": "2026-12-08",
+          "previous": 4.1875,
+          "pct": -1.13,
+          "attempts": 1
+        },
+        {
+          "item_id": "KS-CORN-C",
+          "label": "Changed",
+          "status": "OK",
+          "reason": "",
+          "value": 4.185,
+          "as_of": "2026-12-08",
+          "previous": 4.2525,
+          "pct": -1.59,
+          "attempts": 1
+        },
+        {
+          "item_id": "MN-SOY-S",
+          "label": "Changed",
+          "status": "OK",
+          "reason": "",
+          "value": 12.0383,
+          "as_of": "2026-12-08",
+          "previous": 11.9717,
+          "pct": 0.56,
+          "attempts": 1
+        },
+        {
+          "item_id": "SD-SOY-EC",
+          "label": "Changed",
+          "status": "OK",
+          "reason": "",
+          "value": 12.0069,
+          "as_of": "2026-12-08",
+          "previous": 11.9406,
+          "pct": 0.56,
+          "attempts": 1
+        },
+        {
+          "item_id": "MO-SOY-NC",
+          "label": "Changed",
+          "status": "OK",
+          "reason": "",
+          "value": 12.245,
+          "as_of": "2026-12-08",
+          "previous": 12.18,
+          "pct": 0.53,
+          "attempts": 1
+        }
+      ],
+      "changed": 6,
+      "escalated": [],
+      "duplicates_skipped": [],
+      "triggers_cleared": [],
+      "pages": 1,
+      "omitted": 0,
+      "pdf": "out/value-summary-2026-12-08.pdf",
+      "send_result": "sent (<010001a257bfd764-49640923-db34-475f-b7e1-135cff346107-000000@email.amazonses.com>)",
+      "delivered": true,
+      "skip_reasons": [],
+      "dup_check": "AgentMail check: no summary sent yet today"
     }
   ],
-  "last_run_utc": "2026-12-07T14:40:22+00:00",
-  "last_send_date_et": "2026-12-07"
+  "last_run_utc": "2026-12-08T22:21:57+00:00",
+  "last_send_date_et": "2026-12-08"
 }
